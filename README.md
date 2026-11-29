@@ -69,8 +69,8 @@ curl -X POST --data-binary @input.wav "http://127.0.0.1:4620/v1/super_resolve?gu
 
 | API | 内容 |
 |---|---|
-| `POST /v1/super_resolve?model=basic\&guidance_scale=3.5\&ddim_steps=10\&seed=42` | bodyに音声ファイルのバイト列。帯域拡張後のWAV(48kHz)を返す |
-| `GET /v1/health` | Python venv・推論スクリプトが揃っているか(`open_audio_sr::is_available()`) |
+| `POST /open_audio_sr.AudioSr/SuperResolve`(Connect、本文JSON `{audio_base64, model, guidance_scale, ddim_steps, seed}`) | 帯域拡張後のWAV(48kHz)を `{audio_base64}` で返す。旧 `/v1/super_resolve`(REST)は削除済み(404) |
+| `POST /open_audio_sr.AudioSr/Health` | Python venv・推論スクリプトが揃っているか。旧 `/v1/health` は削除済み(404) |
 | `GET /healthz` | 死活確認 |
 
 ## 依存関係(deps.lock)
@@ -254,3 +254,6 @@ Reading into `serde_json::Value` gives almost no speed-up even with SIMD (188 ms
 ## 完成まで作り切る方針 / Finish everything policy (2026-11-27)
 **日本語**: 全リポジトリで、**未確認は自動で確認し、未実施は実施し、未了は完成させる**(確認を求めず進める)。使用頻度が低いと判断される機能や、**1から作り直す大規模開発になる内容でも、やめずに最後まで開発・TEST・DEBUGする**(別の方式で済ませない、後回しにしない)。進め方: 調査(英語・日本語の検索とGitHub) → 設計 → 実装 → 実機/実データで確認 → 失敗は原因を直して再試験 → README・CLAUDE・PORTING・POLICY を日英で更新 → push。「できた」と書くのは実測した範囲だけ、確認できなかった所は「未確認」と正直に書く。例外(確認を取る): 元に戻せない削除、秘密の公開、所有者の認証・決済・実機操作が要るもの、利用者のシステム設定の変更。
 **English**: In every repository, **verify what is unverified, do what is not yet done, and finish what is unfinished** automatically, without asking. Even features that look rarely used, or work that means **a large rewrite from scratch, are developed, tested and debugged to the end** (no substituting another approach, no postponing). Method: research (English and Japanese search plus GitHub) -> design -> implement -> verify on real devices or data -> fix causes and retest on failure -> update README, CLAUDE, PORTING and POLICY in Japanese and English -> push. Write "done" only for what was measured, and say "unverified" honestly for the rest. Exceptions that still need confirmation: irreversible deletions, publishing secrets, anything needing the owner's authentication, payment or real-device actions, and changes to the user's system settings.
+## 2026-11-27 追記: REST 全廃(Versionless Connect へ) / REST abolished
+**日本語**: `/v1/super_resolve`・`/v1/health` を削除し、`POST /open_audio_sr.AudioSr/SuperResolve`・`Health`(Connect、JSON、音声は base64)へ移しました。旧経路は404です。
+**English**: `/v1/super_resolve` and `/v1/health` were removed and replaced by Connect calls `POST /open_audio_sr.AudioSr/SuperResolve` and `Health` (JSON, audio as base64). The old routes return 404.
